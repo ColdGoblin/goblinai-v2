@@ -293,6 +293,7 @@ html[dir="rtl"] .crumbs li + li::before { content: "‹"; }
 .fit__link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--turq-deep); font: 600 .95rem var(--face); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .fit__skip { margin: .5rem 0 0; }
 .fit [data-step="ache"] .fit__opts { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+.fit__many { margin: -.4rem 0 .7rem; }
 .fit__own { margin-top: 1rem; }
 .fit__own textarea { min-height: 84px; }
 .fit__facts { padding-inline-start: 1.1rem; margin: 0 0 1rem; }

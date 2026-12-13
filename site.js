@@ -285,8 +285,9 @@
         /* Never overwrite what the visitor typed: only an empty box or our own earlier text. */
         if (msg.value.trim() === '' || msg.value === written) {
           var lines = ['need', 'who', 'time'].map(function (k, n) { return labels[n + 1] + ': ' + option(k, answers[k]).textContent; });
-          var chip = $('[data-step="ache"] .fit__opt[aria-pressed="true"]', box);
-          var worry = [chip ? chip.textContent : '', field('fit-own').value.trim()].filter(Boolean).join('. ');
+          /* joined with ; because one of the choices has a comma of its own */
+          var chips = $$('[data-step="ache"] .fit__opt[aria-pressed="true"]', box).map(function (b) { return b.textContent; });
+          var worry = [chips.join('; '), field('fit-own').value.trim()].filter(Boolean).join('. ');
           if (worry) lines.unshift(labels[0] + ': ' + worry);
           written = lines.concat(labels[4] + ': ' + title, labels[5] + ':').join('\n') + ' ';
           msg.value = written;
@@ -310,8 +311,8 @@
       var key = s.getAttribute('data-step');
       $$('.fit__opt', s).forEach(function (b) {
         b.addEventListener('click', function () {
-          /* The first question is optional and open: a chip can be unpicked and does not move on. */
-          if (key === 'ache') { press(key, b.getAttribute('aria-pressed') === 'true' ? '' : b.getAttribute('data-value')); return; }
+          /* The first question is optional and open: any number of chips, each toggles, and it does not move on. */
+          if (key === 'ache') { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); return; }
           press(key, b.getAttribute('data-value'));
           if (n < steps.length - 1) showStep(n + 1, true); else finish();
         });
