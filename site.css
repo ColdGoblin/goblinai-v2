@@ -147,6 +147,9 @@ html[dir="rtl"] .hero__photo::before { inset: 12% 18% -6% 0; }
 @media (min-width: 900px) { .split { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
 .prose { max-width: 68ch; }
 .prose__lead { font-size: 1.25rem; font-weight: 600; }
+.legal h2 { font-size: 1.3rem; margin: 2rem 0 .6rem; }
+.legal h2:first-child { margin-top: 0; }
+.legal { overflow-wrap: anywhere; }
 
 .ruled { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 0; }
 .ruled > * { padding: 1.25rem 0; border-top: 1px solid var(--rule); }
