@@ -1,82 +1,83 @@
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://coldgoblin.github.io/goblinai-v2/institutions/">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://coldgoblin.github.io/goblinai-v2/institutions/">
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <title>ליווי מוסדי, כללי שימוש והטמעה · GoblinAI</title>
-<meta name="description" content="מיפוי צרכים, כללי שימוש בבינה מלאכותית שנכתבים עם הצוות, בחירת כלים עם מחלקת המחשוב וליווי עד שזה עובד.">
-<meta name="theme-color" content="#0b1628">
-<link rel="alternate" hreflang="he" href="https://coldgoblin.github.io/goblinai-v2/institutions/">
-<link rel="alternate" hreflang="en" href="https://coldgoblin.github.io/goblinai-v2/en/ai-policy-and-implementation/">
-<link rel="preload" href="/goblinai-v2/fonts/Heebo.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/goblinai-v2/site.css">
-<script src="/goblinai-v2/site.js" defer></script>
+<meta content="מיפוי צרכים, כללי שימוש בבינה מלאכותית שנכתבים עם הצוות, בחירת כלים עם מחלקת המחשוב וליווי עד שזה עובד." name="description"/>
+<meta content="#0b1628" name="theme-color"/>
+<link href="https://coldgoblin.github.io/goblinai-v2/institutions/" hreflang="he" rel="alternate"/>
+<link href="https://coldgoblin.github.io/goblinai-v2/en/ai-policy-and-implementation/" hreflang="en" rel="alternate"/>
+<link as="font" crossorigin="" href="/goblinai-v2/fonts/Heebo.ttf" rel="preload" type="font/ttf"/>
+<link href="/goblinai-v2/site.css?v=zin16" rel="stylesheet"/>
+<script defer="" src="/goblinai-v2/site.js?v=zin16"></script>
 </head>
 <body class="p-institutions">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-<symbol id="i-mark" viewBox="0 0 40 40"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M26.5 15.5A7.5 7.5 0 1 0 27.5 21H20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
-<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-<symbol id="i-isle" viewBox="0 0 40 24"><ellipse cx="20" cy="15" rx="18" ry="7" fill="#5b4a3c"/><ellipse cx="20" cy="10" rx="18" ry="7" fill="currentColor"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v8.5h11V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.05-4.95M5 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<svg aria-hidden="true" focusable="false" height="0" style="position:absolute" width="0">
+<symbol id="i-mark" viewbox="0 0 40 40"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M26.5 15.5A7.5 7.5 0 1 0 27.5 21H20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"></path></symbol>
+<symbol id="i-arrow" viewbox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-ext" viewbox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-mail" viewbox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"></path></symbol>
+<symbol id="i-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-isle" viewbox="0 0 40 24"><ellipse cx="20" cy="15" fill="#5b4a3c" rx="18" ry="7"></ellipse><ellipse cx="20" cy="10" fill="currentColor" rx="18" ry="7"></ellipse></symbol>
+<symbol id="i-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-minus" viewbox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-home" viewbox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5M6.5 10v8.5h11V10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-left" viewbox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-right" viewbox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.05-4.95M5 4v4h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
+<symbol id="i-cube" viewbox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"></path></symbol>
 </svg>
 <a class="skip" href="#main">דלגו לתוכן</a>
 <header class="masthead">
-  <div class="masthead__in">
-    <a class="brand" href="/goblinai-v2/"><svg class="brand__mark" aria-hidden="true"><use href="#i-mark"/></svg><span class="brand__name" lang="en" dir="ltr">GoblinAI</span><span class="brand__person">עידן שביט</span></a>
-    <div class="masthead__actions">
-      <a class="lang-switch" href="/goblinai-v2/en/ai-policy-and-implementation/" hreflang="en" lang="en" title="English version of this page">English</a>
-      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-menu" hidden><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span>תפריט</span></button>
-    </div>
-    <nav class="nav" id="site-menu" aria-label="ניווט ראשי">
-      <ul class="nav__list"><li><a href="/goblinai-v2/training/">הכשרות וסדנאות</a></li><li><a href="/goblinai-v2/institutions/" aria-current="page">ליווי מוסדי והטמעה</a></li><li><a href="/goblinai-v2/work/">פרויקטים וכלים</a></li><li><a href="/goblinai-v2/about/">אודות</a></li><li class="nav__quiet"><a href="/goblinai-v2/explore/">סיור תלת־ממדי</a></li></ul>
-      <a class="nav__cta" href="/goblinai-v2/contact/">אני רוצה לראות מה מתאים לנו</a>
-    </nav>
-  </div>
+<div class="masthead__in">
+<a class="brand" href="/goblinai-v2/"><svg aria-hidden="true" class="brand__mark"><use href="#i-mark"></use></svg><span class="brand__name" dir="ltr" lang="en">GoblinAI</span><span class="brand__person">עידן שביט</span></a>
+<div class="masthead__actions">
+<a class="lang-switch" href="/goblinai-v2/en/ai-policy-and-implementation/" hreflang="en" lang="en" title="English version of this page">English</a>
+<button aria-controls="site-menu" aria-expanded="false" class="menu-btn" hidden="" type="button"><svg aria-hidden="true" class="ic"><use href="#i-menu"></use></svg><span>תפריט</span></button>
+</div>
+<nav aria-label="ניווט ראשי" class="nav" id="site-menu">
+<ul class="nav__list"><li><a href="/goblinai-v2/training/">הכשרות וסדנאות</a></li><li><a aria-current="page" href="/goblinai-v2/institutions/">ליווי מוסדי והטמעה</a></li><li><a href="/goblinai-v2/work/">פרויקטים וכלים</a></li><li><a href="/goblinai-v2/about/">אודות</a></li><li class="nav__quiet"><a href="/goblinai-v2/explore/">סיור תלת־ממדי</a></li></ul>
+<a class="nav__cta" href="/goblinai-v2/contact/">יצירת קשר</a>
+</nav>
+</div>
 </header>
 <main id="main" tabindex="-1">
 <header class="phead">
-  <div class="wrap phead__in phead__in--aside">
-    <div class="phead__text"><nav class="crumbs" aria-label="פירורי לחם"><ol><li><a href="/goblinai-v2/">בית</a></li><li><a href="/goblinai-v2/institutions/" aria-current="page">ליווי מוסדי והטמעה</a></li></ol></nav><h1>ליווי מוסדי: מכללי שימוש ועד עבודה שקורית בכיתה</h1><p class="lede">אני מתאם בין הצוות, הכלים ואנשי ה־IT. אני יודע לדבר עם אנשי ה־IT, עם הכלים ועם המורים באותה שיחה, וכך הרעיון הופך לעבודה שקורית בפועל.</p></div>
-    <figure class="phead__photo photo photo--169"><img src="/goblinai-v2/assets/kaye-li-banner.jpg" alt="איור של קיי־לי, סוכנת ההרשמה והמידע של המכללה" width="1600" height="1000" fetchpriority="high" decoding="async" style="object-position:50% 40%"><figcaption>איור, בפיתוח: ״קיי־לי״, סוכן ההרשמה והמידע במכללת קיי.</figcaption></figure>
-  </div>
-</header><section class="sec" aria-labelledby="path-t"><div class="wrap">
-  <h2 id="path-t" class="sec__title">חמישה שלבים, מסלול אחד</h2>
-  <ol class="pier pier--5"><li><svg class="isle" aria-hidden="true"><use href="#i-isle"/></svg><h3>מיפוי צרכים</h3><p>מה כבר קורה במוסד, איפה בינה מלאכותית יכולה לעזור, ממה כדאי להתחיל ומה עדיף להשאיר בחוץ.</p><p class="out"><strong>התוצר:</strong> המלצות מעשיות ותוכנית עבודה ריאלית.</p></li><li><svg class="isle" aria-hidden="true"><use href="#i-isle"/></svg><h3>כללי שימוש עם הצוות</h3><p>שיחה עם ההנהלה, סדנת כתיבה עם נציגי צוות, טיוטה, משוב מהצוות ונוסח סופי.</p><p class="out"><strong>התוצר:</strong> מדיניות שימוש לצוותים וללומדים שמתאימה למוסד.</p></li><li><svg class="isle" aria-hidden="true"><use href="#i-isle"/></svg><h3>כלים ועבודה עם IT</h3><p>בחירת כלים יחד עם מחלקת המחשוב, ייעוץ בחוויית משתמש, ובניית סוכנים סביב צורך פדגוגי אמיתי.</p><p class="out"><strong>התוצר:</strong> כלים שמי שצריך להשתמש בהם יבין, ירצה וידע איך.</p></li><li><svg class="isle" aria-hidden="true"><use href="#i-isle"/></svg><h3>ליווי הצוותים</h3><p>הכשרת הצוותים שישתמשו בכלים, וליווי עד שהעבודה נכנסת לשגרה.</p><p class="out"><strong>התוצר:</strong> צוות שמרגיש בטוח בעבודה עם הכלים.</p></li><li><svg class="isle" aria-hidden="true"><use href="#i-isle"/></svg><h3>מעקב ולמידה</h3><p>בדיקה של מה שעבד בכיתה, ועדכון התוכנית לפי מה שעולה מהשטח.</p><p class="out"><strong>התוצר:</strong> תוכנית מעודכנת לפי מה שעבד.</p></li></ol>
-  <div class="policy-step" id="policy"><h3 class="sub">חמשת עמודי התווך של כללי השימוש</h3><div class="pillars"><div class="pillar"><h4>פרטיות</h4><p>איזה מידע לא נכנס לכלים, ואיך בוחרים כלים שמכבדים את הלומדים.</p></div><div class="pillar"><h4>הטיות</h4><p>לזהות מתי התשובה משקפת הטיה, ולדבר על זה בכיתה.</p></div><div class="pillar"><h4>מידע שגוי</h4><p>לבדוק, להצליב ולא לקבל תשובה רק כי היא נשמעת בטוחה.</p></div><div class="pillar"><h4>הערכה ויושרה</h4><p>הצהרות שימוש, הערכה חלופית ותהליכית.</p></div><div class="pillar"><h4>שיקול הדעת של המורה</h4><p>הבינה המלאכותית עובדת בשירות ההוראה ולא במקומה. ההחלטה נשארת תמיד של המורה.</p></div></div><p class="note">זהו ליווי חינוכי ולא ייעוץ משפטי או הסמכה. הוא משתלב לצד נהלי הבטיחות, הגנת המידע וההערכה הקיימים במוסד.</p></div>
-</div></section><section class="sec" aria-label="דוגמאות להמחשה"><div class="wrap illus-pair"><article class="illus" id="example-policy"><p class="illus__tag">להמחשה</p><h3>ראשי פרקים לכללי שימוש</h3><p>כך יכול להיראות שלד המסמך. זה לא ייעוץ משפטי.</p><dl><div><dt>מה לא נכנס לכלים</dt><dd>שמות תלמידים, מידע רפואי ופרטים אישיים אחרים.</dd></div><div><dt>אילו כלים מותרים</dt><dd>רשימה קצרה שמאשרים יחד עם מחלקת המחשוב.</dd></div><div><dt>על מה התלמידים מצהירים</dt><dd>מתי השתמשו בבינה מלאכותית ולשם מה.</dd></div><div><dt>כשלא בטוחים</dt><dd>איש צוות אחד שאפשר לשאול.</dd></div></dl><p class="illus__disc">דוגמה בדויה, לא עבודה שנעשתה עבור בית ספר אמיתי.</p><div class="cta"><a class="btn btn--quiet" href="/goblinai-v2/contact/?topic=policy">אני רוצה לראות מה מתאים לנו<svg class="ic flip" aria-hidden="true"><use href="#i-arrow"/></svg></a><p class="cta__note">פנייה קצרה, בלי קביעת פגישה ובלי התחייבות. אענה בדוא״ל.</p></div></article><article class="illus" id="example-implementation"><p class="illus__tag">להמחשה</p><h3>כלי אחד, מרעיון לשגרה</h3><p>כך יכולה להיראות הטמעה קטנה של עזרה בניסוח מכתבים להורים.</p><dl><div><dt>צורך</dt><dd>ניסוח מכתבים להורים לוקח לצוות זמן.</dd></div><div><dt>בדיקה עם IT</dt><dd>איזה מידע הכלי רואה, ומה לא מזינים.</dd></div><div><dt>ניסיון</dt><dd>כמה מתנדבים, בלי פרטי תלמידים.</dd></div><div><dt>החלטה</dt><dd>להמשיך, לשנות או להפסיק.</dd></div></dl><p class="illus__disc">דוגמה בדויה, לא עבודה שנעשתה עבור בית ספר אמיתי.</p><div class="cta"><a class="btn btn--quiet" href="/goblinai-v2/contact/?topic=implementation">אני רוצה לראות מה מתאים לנו<svg class="ic flip" aria-hidden="true"><use href="#i-arrow"/></svg></a><p class="cta__note">פנייה קצרה, בלי קביעת פגישה ובלי התחייבות. אענה בדוא״ל.</p></div></article></div></section><section class="sec" id="leaders" aria-labelledby="leaders-t"><div class="wrap"><h2 id="leaders-t" class="sec__title">פרטים מעשיים להנהלות</h2><dl class="facts"><div><dt>מפגש מעשי</dt><dd>עד 30 משתתפים.</dd></div><div><dt>מחיר</dt><dd>הצעת מחיר לכל בית ספר בנפרד.</dd></div><div><dt>מפגשים פנים אל פנים</dt><dd>באוקספורד והסביבה.</dd></div><div><dt>בדיקת רקע</dt><dd>עברתי בדיקת DBS (בדיקת הרקע הנהוגה בבריטניה).</dd></div></dl></div></section><section class="sec sec--tint" aria-labelledby="ev-t"><div class="wrap">
-  <h2 id="ev-t" class="sec__title">דוגמה מהשטח: המכללה האקדמית לחינוך ע״ש קיי</h2><ul class="ruled ruled--3"><li><p class="status status--ongoing"><span class="status__dot" aria-hidden="true"></span>בתהליך · מהשנה שעברה ועד היום</p><h3>ליווי מחלקת המחשוב במכללת קיי</h3><p>ייעוץ בבינה מלאכותית ובחוויית משתמש (UI/UX), ושותפות בהטמעת בוט המכללה.</p></li><li><p class="status status--dev"><span class="status__dot" aria-hidden="true"></span>בפיתוח</p><h3>סוכני בינה מלאכותית, ובהם ״קיי־לי״</h3><p>סוכן ההרשמה והמידע של המכללה.</p></li><li><p class="status status--dev"><span class="status__dot" aria-hidden="true"></span>בפיתוח</p><h3>חדר בריחה ומשחק פישינג</h3><p>שני כלים שבניתי לבקשת מחלקת המחשוב ומערכות המידע, כדי ללמד אבטחת מידע דרך אתגרים מחיי המכללה.</p></li></ul>
-  <p><a href="/goblinai-v2/work/">לכל הפרויקטים והסטטוסים</a></p></div></section><section class="sec" aria-labelledby="pk-t"><div class="wrap split">
-  <h2 id="pk-t" class="sec__title">להנהלות ולמוסדות חינוך</h2>
-  <div><p class="sec__lede">מנהלים, צוותי הובלה ומחלקות מחשוב. החבילה היא נקודת מוצא, לא תבנית קבועה.</p>
-  <ul class="ticks"><li>בירור צרכים, מיפוי מה שכבר קורה במוסד ותוכנית עבודה</li><li>מדיניות שימוש בבינה מלאכותית לצוותים ולסטודנטים</li><li>בחירת כלים, בניית סוכנים וייעוץ UI/UX</li><li>הכשרת הצוותים שישתמשו בהם</li></ul>
-  <h3 class="sub">גם אפשרי</h3><ul class="also"><li><strong>ליווי תוכניות:</strong> מהתכנון ועד ההפעלה, כפי שעבדתי על EduHack.AI ועל ההשתלמויות של משרד החינוך.</li><li><strong>פיתוח תוכן, כלים ואתרים</strong> סביב צורך פדגוגי.</li></ul></div>
-</div></section><section class="sec" aria-labelledby="iq-t"><div class="wrap">
-  <h2 id="iq-t" class="sec__title">מה אומרים שותפים מוסדיים</h2>
-  <div class="voices voices--2"><figure class="voice voice--lg"><blockquote lang="he"><p>עידן היה גורם מרכזי ביוזמה ובקידום של יוזמות מוסדיות. עידן מפגין באופן עקבי את הרמה הגבוהה ביותר של מקצועיות, מסירות למופת וכישורים בין-אישיים ותקשורתיים יוצאי דופן.</p></blockquote><figcaption><span class="voice__name">ד״ר שמעון פוגל</span><span class="voice__role">ניהול המרכז לקידום הוראה, המכללה האקדמית לחינוך ע״ש קיי</span></figcaption></figure><figure class="voice voice--lg"><blockquote lang="he"><p>מה שבלט אצל עידן יותר מכול הוא השילוב בין יצירתיות למקצועיות. עידן עבד בביטחון ובבהירות, וסייע לחבר בין רעיונות מורכבים לבין עשייה חינוכית בשטח.</p></blockquote><figcaption><span class="voice__name">ד״ר ראומה דה גרוט</span><span class="voice__role">שיתוף פעולה בינלאומי, מכון מופ״ת</span></figcaption></figure></div></div></section>
+<div class="wrap phead__in phead__in--aside">
+<div class="phead__text"><nav aria-label="פירורי לחם" class="crumbs"><ol><li><a href="/goblinai-v2/">בית</a></li><li><a aria-current="page" href="/goblinai-v2/institutions/">ליווי מוסדי והטמעה</a></li></ol></nav><h1>ליווי מוסדי: מכללי שימוש ועד עבודה שקורית בכיתה</h1><p class="lede">אני מתאם בין הצוות, הכלים ואנשי ה־IT. אני יודע לדבר עם אנשי ה־IT, עם הכלים ועם המורים באותה שיחה, וכך הרעיון הופך לעבודה שקורית בפועל.</p></div>
+<figure class="phead__photo photo photo--169"><img alt="איור של קיי־לי, סוכנת ההרשמה והמידע של המכללה" decoding="async" fetchpriority="high" height="1000" src="/goblinai-v2/assets/kaye-li-banner.jpg" style="object-position:50% 40%" width="1600"/><figcaption>איור, בפיתוח: ״קיי־לי״, סוכן ההרשמה והמידע במכללת קיי.</figcaption></figure>
+</div>
+</header><section class="wrap sec examples"><article id="policy"><span class="stamp s2"><img alt="" height="600" loading="lazy" sizes="(max-width: 700px) 270px, 630px" src="/goblinai-v2/assets/routes900.webp" srcset="/goblinai-v2/assets/routes900.webp 900w, /goblinai-v2/assets/routes1800.webp 1800w" width="1800"/></span><div><h2>ליווי מוסדי</h2><p><strong>מה מביאים</strong> · מקרה שבו לא ברור מה מותר להעלות לכלי</p><p><strong>מה עושים</strong> · ההנהלה, המורים וצוות המחשוב בוחנים יחד את הסיכונים</p><p><strong>עם מה יוצאים</strong> · טיוטת כללים וניסוי קטן לבדיקתם</p><a href="/goblinai-v2/contact/?topic=policy">פנייה בנושא ליווי מוסדי</a></div></article></section><section aria-labelledby="path-t" class="sec"><div class="wrap">
+<h2 class="sec__title" id="path-t">חמישה שלבים, מסלול אחד</h2>
+<ol class="pier pier--5"><li><svg aria-hidden="true" class="isle"><use href="#i-isle"></use></svg><h3>מיפוי צרכים</h3><p>מה כבר קורה במוסד, איפה בינה מלאכותית יכולה לעזור, ממה כדאי להתחיל ומה עדיף להשאיר בחוץ.</p><p class="out"><strong>התוצר:</strong> המלצות מעשיות ותוכנית עבודה ריאלית.</p></li><li><svg aria-hidden="true" class="isle"><use href="#i-isle"></use></svg><h3>כללי שימוש עם הצוות</h3><p>שיחה עם ההנהלה, סדנת כתיבה עם נציגי צוות, טיוטה, משוב מהצוות ונוסח סופי.</p><p class="out"><strong>התוצר:</strong> מדיניות שימוש לצוותים וללומדים שמתאימה למוסד.</p></li><li><svg aria-hidden="true" class="isle"><use href="#i-isle"></use></svg><h3>כלים ועבודה עם IT</h3><p>בחירת כלים יחד עם מחלקת המחשוב, ייעוץ בחוויית משתמש, ובניית סוכנים סביב צורך פדגוגי אמיתי.</p><p class="out"><strong>התוצר:</strong> כלים שמי שצריך להשתמש בהם יבין, ירצה וידע איך.</p></li><li><svg aria-hidden="true" class="isle"><use href="#i-isle"></use></svg><h3>ליווי הצוותים</h3><p>הכשרת הצוותים שישתמשו בכלים, וליווי עד שהעבודה נכנסת לשגרה.</p><p class="out"><strong>התוצר:</strong> צוות שמרגיש בטוח בעבודה עם הכלים.</p></li><li><svg aria-hidden="true" class="isle"><use href="#i-isle"></use></svg><h3>מעקב ולמידה</h3><p>בדיקה של מה שעבד בכיתה, ועדכון התוכנית לפי מה שעולה מהשטח.</p><p class="out"><strong>התוצר:</strong> תוכנית מעודכנת לפי מה שעבד.</p></li></ol>
+<div class="policy-step" id="policy"><h3 class="sub">חמשת עמודי התווך של כללי השימוש</h3><div class="pillars"><div class="pillar"><h4>פרטיות</h4><p>איזה מידע לא נכנס לכלים, ואיך בוחרים כלים שמכבדים את הלומדים.</p></div><div class="pillar"><h4>הטיות</h4><p>לזהות מתי התשובה משקפת הטיה, ולדבר על זה בכיתה.</p></div><div class="pillar"><h4>מידע שגוי</h4><p>לבדוק, להצליב ולא לקבל תשובה רק כי היא נשמעת בטוחה.</p></div><div class="pillar"><h4>הערכה ויושרה</h4><p>הצהרות שימוש, הערכה חלופית ותהליכית.</p></div><div class="pillar"><h4>שיקול הדעת של המורה</h4><p>הבינה המלאכותית עובדת בשירות ההוראה ולא במקומה. ההחלטה נשארת תמיד של המורה.</p></div></div><p class="note">זהו ליווי חינוכי ולא ייעוץ משפטי או הסמכה. הוא משתלב לצד נהלי הבטיחות, הגנת המידע וההערכה הקיימים במוסד.</p></div>
+</div></section><section aria-label="דוגמאות להמחשה" class="sec"><div class="wrap illus-pair"><article class="illus" id="example-policy"><p class="illus__tag">להמחשה</p><h3>ראשי פרקים לכללי שימוש</h3><p>כך יכול להיראות שלד המסמך. זה לא ייעוץ משפטי.</p><dl><div><dt>מה לא נכנס לכלים</dt><dd>שמות תלמידים, מידע רפואי ופרטים אישיים אחרים.</dd></div><div><dt>אילו כלים מותרים</dt><dd>רשימה קצרה שמאשרים יחד עם מחלקת המחשוב.</dd></div><div><dt>על מה התלמידים מצהירים</dt><dd>מתי השתמשו בבינה מלאכותית ולשם מה.</dd></div><div><dt>כשלא בטוחים</dt><dd>איש צוות אחד שאפשר לשאול.</dd></div></dl><p class="illus__disc">דוגמה בדויה, לא עבודה שנעשתה עבור בית ספר אמיתי.</p><div class="cta"><a class="btn btn--quiet" href="/goblinai-v2/contact/?topic=policy">אני רוצה לראות מה מתאים לנו<svg aria-hidden="true" class="ic flip"><use href="#i-arrow"></use></svg></a><p class="cta__note">פנייה קצרה, בלי קביעת פגישה ובלי התחייבות. אענה בדוא״ל.</p></div></article><article class="illus" id="example-implementation"><p class="illus__tag">להמחשה</p><h3>כלי אחד, מרעיון לשגרה</h3><p>כך יכולה להיראות הטמעה קטנה של עזרה בניסוח מכתבים להורים.</p><dl><div><dt>צורך</dt><dd>ניסוח מכתבים להורים לוקח לצוות זמן.</dd></div><div><dt>בדיקה עם IT</dt><dd>איזה מידע הכלי רואה, ומה לא מזינים.</dd></div><div><dt>ניסיון</dt><dd>כמה מתנדבים, בלי פרטי תלמידים.</dd></div><div><dt>החלטה</dt><dd>להמשיך, לשנות או להפסיק.</dd></div></dl><p class="illus__disc">דוגמה בדויה, לא עבודה שנעשתה עבור בית ספר אמיתי.</p><div class="cta"><a class="btn btn--quiet" href="/goblinai-v2/contact/?topic=implementation">אני רוצה לראות מה מתאים לנו<svg aria-hidden="true" class="ic flip"><use href="#i-arrow"></use></svg></a><p class="cta__note">פנייה קצרה, בלי קביעת פגישה ובלי התחייבות. אענה בדוא״ל.</p></div></article></div></section><section aria-labelledby="leaders-t" class="sec" id="leaders"><div class="wrap"><h2 class="sec__title" id="leaders-t">פרטים מעשיים להנהלות</h2><dl class="facts"><div><dt>מפגש מעשי</dt><dd>עד 30 משתתפים.</dd></div><div><dt>מחיר</dt><dd>הצעת מחיר לכל בית ספר בנפרד.</dd></div><div><dt>מפגשים פנים אל פנים</dt><dd>באוקספורד והסביבה.</dd></div><div><dt>בדיקת רקע</dt><dd>עברתי בדיקת DBS (בדיקת הרקע הנהוגה בבריטניה).</dd></div></dl></div></section><section aria-labelledby="ev-t" class="sec sec--tint"><div class="wrap">
+<h2 class="sec__title" id="ev-t">דוגמה מהשטח: המכללה האקדמית לחינוך ע״ש קיי</h2><ul class="ruled ruled--3"><li><p class="status status--ongoing"><span aria-hidden="true" class="status__dot"></span>בתהליך · מהשנה שעברה ועד היום</p><h3>ליווי מחלקת המחשוב במכללת קיי</h3><p>ייעוץ בבינה מלאכותית ובחוויית משתמש (UI/UX), ושותפות בהטמעת בוט המכללה.</p></li><li><p class="status status--dev"><span aria-hidden="true" class="status__dot"></span>בפיתוח</p><h3>סוכני בינה מלאכותית, ובהם ״קיי־לי״</h3><p>סוכן ההרשמה והמידע של המכללה.</p></li><li><p class="status status--dev"><span aria-hidden="true" class="status__dot"></span>בפיתוח</p><h3>חדר בריחה ומשחק פישינג</h3><p>שני כלים שבניתי לבקשת מחלקת המחשוב ומערכות המידע, כדי ללמד אבטחת מידע דרך אתגרים מחיי המכללה.</p></li></ul>
+<p><a href="/goblinai-v2/work/">לכל הפרויקטים והסטטוסים</a></p></div></section><section aria-labelledby="pk-t" class="sec"><div class="wrap split">
+<h2 class="sec__title" id="pk-t">להנהלות ולמוסדות חינוך</h2>
+<div><p class="sec__lede">מנהלים, צוותי הובלה ומחלקות מחשוב. החבילה היא נקודת מוצא, לא תבנית קבועה.</p>
+<ul class="ticks"><li>בירור צרכים, מיפוי מה שכבר קורה במוסד ותוכנית עבודה</li><li>מדיניות שימוש בבינה מלאכותית לצוותים ולסטודנטים</li><li>בחירת כלים, בניית סוכנים וייעוץ UI/UX</li><li>הכשרת הצוותים שישתמשו בהם</li></ul>
+<h3 class="sub">גם אפשרי</h3><ul class="also"><li><strong>ליווי תוכניות:</strong> מהתכנון ועד ההפעלה, כפי שעבדתי על EduHack.AI ועל ההשתלמויות של משרד החינוך.</li><li><strong>פיתוח תוכן, כלים ואתרים</strong> סביב צורך פדגוגי.</li></ul></div>
+</div></section><section aria-labelledby="iq-t" class="sec"><div class="wrap">
+<h2 class="sec__title" id="iq-t">מה אומרים שותפים מוסדיים</h2>
+<div class="voices voices--2"><figure class="voice voice--lg"><blockquote lang="he"><p>עידן היה גורם מרכזי ביוזמה ובקידום של יוזמות מוסדיות. עידן מפגין באופן עקבי את הרמה הגבוהה ביותר של מקצועיות, מסירות למופת וכישורים בין-אישיים ותקשורתיים יוצאי דופן.</p></blockquote><figcaption><span class="voice__name">ד״ר שמעון פוגל</span><span class="voice__role">ניהול המרכז לקידום הוראה, המכללה האקדמית לחינוך ע״ש קיי</span></figcaption></figure><figure class="voice voice--lg"><blockquote lang="he"><p>מה שבלט אצל עידן יותר מכול הוא השילוב בין יצירתיות למקצועיות. עידן עבד בביטחון ובבהירות, וסייע לחבר בין רעיונות מורכבים לבין עשייה חינוכית בשטח.</p></blockquote><figcaption><span class="voice__name">ד״ר ראומה דה גרוט</span><span class="voice__role">שיתוף פעולה בינלאומי, מכון מופ״ת</span></figcaption></figure></div></div></section>
 </main>
-<section class="band band--night" aria-labelledby="band-t">
-  <div class="wrap band__in">
-    <h2 id="band-t" class="band__title">לתכנן שיחה עם ההנהלה</h2>
-    <div class="band__act"><a class="btn btn--primary" href="/goblinai-v2/contact/?topic=policy">אני רוצה לראות מה מתאים לנו<svg class="ic flip" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <p class="band__note">פנייה קצרה, בלי קביעת פגישה ובלי התחייבות. אענה בדוא״ל.</p>
-      <a class="band__mail" href="mailto:kirgas@gmail.com?subject=GoblinAI"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="ltr" dir="ltr">kirgas@gmail.com</span></a></div>
-  </div>
+<section aria-labelledby="band-t" class="band band--night">
+<div class="wrap band__in">
+<h2 class="band__title" id="band-t">לתכנן שיחה עם ההנהלה</h2>
+<div class="band__act"><a class="btn btn--primary" href="/goblinai-v2/contact/?topic=policy">אני רוצה לראות מה מתאים לנו<svg aria-hidden="true" class="ic flip"><use href="#i-arrow"></use></svg></a>
+<p class="band__note">פנייה קצרה, בלי קביעת פגישה ובלי התחייבות. אענה בדוא״ל.</p>
+<a class="band__mail" href="mailto:kirgas@gmail.com?subject=GoblinAI"><svg aria-hidden="true" class="ic"><use href="#i-mail"></use></svg><span class="ltr" dir="ltr">kirgas@gmail.com</span></a></div>
+</div>
 </section>
 <footer class="footer">
-  <div class="wrap footer__in">
-    <p class="footer__brand"><span lang="en" dir="ltr">GoblinAI</span> · עידן שביט</p>
-    <nav aria-label="ניווט תחתון"><ul class="footer__nav"><li><a href="/goblinai-v2/">בית</a></li><li><a href="/goblinai-v2/training/">הכשרות וסדנאות</a></li><li><a href="/goblinai-v2/institutions/">ליווי מוסדי והטמעה</a></li><li><a href="/goblinai-v2/work/">פרויקטים וכלים</a></li><li><a href="/goblinai-v2/about/">אודות</a></li><li><a href="/goblinai-v2/explore/">סיור תלת־ממדי</a></li><li><a href="/goblinai-v2/contact/">צור קשר</a></li><li><a href="/goblinai-v2/privacy/">פרטיות</a></li><li><a href="/goblinai-v2/en/ai-policy-and-implementation/" hreflang="en" lang="en">English</a></li></ul></nav>
-    <div class="footer__notes"><p>פניות מטופס יצירת הקשר מועברות דרך השירות Web3Forms.</p>
+<div class="wrap footer__in">
+<p class="footer__brand"><span dir="ltr" lang="en">GoblinAI</span> · עידן שביט</p>
+<nav aria-label="ניווט תחתון"><ul class="footer__nav"><li><a href="/goblinai-v2/">בית</a></li><li><a href="/goblinai-v2/training/">הכשרות וסדנאות</a></li><li><a href="/goblinai-v2/institutions/">ליווי מוסדי והטמעה</a></li><li><a href="/goblinai-v2/work/">פרויקטים וכלים</a></li><li><a href="/goblinai-v2/about/">אודות</a></li><li><a href="/goblinai-v2/explore/">סיור תלת־ממדי</a></li><li><a href="/goblinai-v2/contact/">צור קשר</a></li><li><a href="/goblinai-v2/privacy/">פרטיות</a></li><li><a href="/goblinai-v2/en/ai-policy-and-implementation/" hreflang="en" lang="en">English</a></li></ul></nav>
+<div class="footer__notes"><p>פניות מטופס יצירת הקשר מועברות דרך השירות Web3Forms.</p>
 <p>דיוקן: מכון מופ״ת. גופנים: Heebo ו־Manrope, מוטמעים מקומית ברישיון SIL OFL (<a href="/goblinai-v2/fonts/Heebo-OFL.txt">Heebo</a>, <a href="/goblinai-v2/fonts/Manrope-OFL.txt">Manrope</a>). התלת־ממד בעמוד הסיור נבנה עם <a href="/goblinai-v2/vendor/THREE-LICENSE.txt">three.js (MIT)</a>.</p></div>
-  </div>
-</footer>
+</div>
+<div class="wrap notes"><a href="/goblinai-v2/accessibility/">נגישות</a><a href="/goblinai-v2/terms/">תנאי שימוש</a></div></footer>
 </body>
 </html>

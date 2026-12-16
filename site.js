@@ -54,6 +54,11 @@
   var endpoint = form.getAttribute('data-endpoint'), accessKey = form.getAttribute('data-key');
   var to = form.getAttribute('data-to');
   var TIMEOUT_MS = 15000;
+  field('copy').onclick=async function(){
+    const msg=field('f-msg');
+    try{await navigator.clipboard.writeText(msg.value);field('copied').textContent=he?'הועתק':'Copied';}
+    catch{msg.focus();msg.select();field('copied').textContent=he?'הטקסט מסומן להעתקה':'Message selected for copying';}
+  };
   var sendLabel = submit.textContent;
   var msgs = he ? {
     name: 'כתבו שם של 2 עד 100 תווים.', email: 'כתבו כתובת אימייל מלאה, למשל name@school.org.',
@@ -153,7 +158,7 @@
 
   function succeed() {
     ['f-name', 'f-email', 'f-org', 'f-msg'].forEach(function (id) { field(id).value = ''; });
-    field('f-topic').selectedIndex = 0;
+    field('f-topic').selectedIndex = 0; field('f-topic').dispatchEvent(new Event('change'));
     var box = show('ok', [msgs.okTitle, msgs.okBody], { mail: true });
     box.tabIndex = -1;
     box.focus();
@@ -263,14 +268,14 @@
       answers[key] = value;
       $$('[data-step="' + key + '"] .fit__opt', box).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === value)); });
     }
-    function showStep(i, focus) {
+    function showStep(i, focus) { if (known && i === 1) i = steps[2].hidden ? 2 : 0;
       result.hidden = true;
       skipRow.hidden = false;
       steps.forEach(function (s, n) { s.hidden = n !== i; });
       if (focus) $('h3', steps[i]).focus();
     }
     function finish() {
-      var fit = fitFor(answers), title = '';
+      var fit = known ? m[1] : fitFor(answers), title = '';
       steps.forEach(function (s) { s.hidden = true; });
       $$('.fit__card', box).forEach(function (c) {
         var on = c.getAttribute('data-result') === fit;
@@ -328,8 +333,29 @@
     open.addEventListener('click', function () { collapse(false); var h = $('h3', steps.filter(function (s) { return !s.hidden; })[0] || result); if (h) h.focus(); });
 
     var known = m && Object.prototype.hasOwnProperty.call(FROM_TOPIC, m[1]) && FROM_TOPIC[m[1]];
-    if (known) press('need', known);
+        const guide=field('guide'), topic=field('f-topic');
+    guide.hidden=false;
+    guide.onclick=function(){box.classList.add('started');open.click();};
+    field('direct').onclick=function(e){e.preventDefault();collapse(true);toForm();};
+    function refresh(){
+      known=FROM_TOPIC[topic.value];
+      m=known?[null,topic.value]:null;
+      field('chosen').textContent=known?(he?'הנושא שנבחר · ':'Selected topic · ')+topic.selectedOptions[0].textContent:'';
+      if(known) press('need',known);
+      guide.textContent=known?(he?'עזרו לי בשלוש שאלות':'Guide me in three questions'):(he?'עזרו לי לבחור בארבע שאלות':'Help me choose in four questions');
+      field('fit-t').textContent=guide.textContent;
+      steps.forEach(function(step,i){
+        const n=known && i>1?i:i+1,total=known?3:4;
+        $('.fit__count',step).textContent=he?'שאלה '+n+' מתוך '+total:'Question '+n+' of '+total;
+      });
+      $$('a[hreflang]').forEach(a=>a.href=a.href.split('?')[0]+(known?'?topic='+topic.value:''));
+    }
+    refresh();
+    topic.addEventListener('change',function(){refresh();showStep(0,false);collapse(true);});
+
+
     showStep(0, false);
-    box.hidden = false;
+    box.hidden = false; collapse(true);
   })();
 })();
+
