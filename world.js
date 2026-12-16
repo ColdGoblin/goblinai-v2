@@ -23,7 +23,7 @@
 
   /* Place ledger: anchor for hotspots, camera view, island centre. */
   var PLACES = [
-    { id: 'overview',     c: [0, -8],    anchor: [0, 9, -6],     view: { t: [0, 0, -8],    theta: 0.32, phi: 0.98, r: 92 } },
+    { id: 'overview',     c: [0, -8],    anchor: [0, 9, -6],     view: { t: [3, 2, -6],    theta: 0.12, phi: 0.99, r: 92 } },
     { id: 'studio',       c: [0, 20],    anchor: [0, 8.5, 20],   view: { t: [0, 3.2, 20],  theta: 0.45, phi: 1.12, r: 23 } },
     { id: 'amphitheatre', c: [-28, 4],   anchor: [-28, 7, 4],    view: { t: [-27, 2, 4],   theta: 1.05, phi: 1.0,  r: 26 } },
     { id: 'bridge',       c: [-20, -22], anchor: [-20, 10, -22], view: { t: [-20, 4, -22], theta: 0.28, phi: 1.12, r: 32 } },
@@ -166,8 +166,8 @@
       cliff: pbr(TX.cliff, { roughness: 1, bump: 0.03 }),
       rock: pbr(TX.stone, { color: 0x8d8478, roughness: 0.95 }),
       turq: new T.MeshStandardMaterial({ color: 0x5f9f94, roughness: 0.5, metalness: 0.35 }),      // verdigris copper
-      turqDeep: new T.MeshStandardMaterial({ color: 0x2f5c57, roughness: 0.55, metalness: 0.2 }),
-      coral: new T.MeshStandardMaterial({ color: 0xb46a4e, roughness: 0.82 }),                    // terracotta
+      turqDeep: new T.MeshStandardMaterial({ color: 0x115854, roughness: 0.55, metalness: 0.2 }),
+      coral: new T.MeshStandardMaterial({ color: 0xc64d27, roughness: 0.82 }),                    // terracotta
       lamp: new T.MeshStandardMaterial({ color: 0xfff1dc, emissive: 0xffd9a8, emissiveIntensity: 1.1, roughness: 0.3 }),
       lampTurq: new T.MeshStandardMaterial({ color: 0x9cc9c2, emissive: 0x3d8f86, emissiveIntensity: 0.5, roughness: 0.25 }),
       wood: pbr(TX.timber, { roughness: 0.7, bump: 0.003 }),
@@ -245,7 +245,7 @@
       return bulb;
     }
 
-    /* ---------- Sky and water ---------- */
+    /* ---------- Sky and valley ---------- */
     var skyGeo = new T.SphereGeometry(400, 32, 16);
     var skyMat = new T.ShaderMaterial({
       side: T.BackSide,
@@ -285,54 +285,72 @@
       pm.dispose(); envSky.dispose(); ground.geometry.dispose(); ground.material.dispose();
     })();
 
-    // Isle footprints (x, z, waterline radius) for the shallows and foam in the water shader.
-    var ISLES = [[0, -8, 7.5], [0, 20, 8], [-28, 4, 11], [-31, -24, 6], [-9, -20, 6], [6, -36, 12], [28, -14, 10], [26, 15, 11], [36, -44, 8.5]];
-    var isleU = ISLES.map(function (s) { return new T.Vector3(s[0], s[1], s[2] + 0.4); });
-    var waterMat = new T.ShaderMaterial({
-      uniforms: {
-        uTime: { value: 0 },
-        deep: { value: new T.Color(0x1d4656) },
-        near: { value: new T.Color(0x4e9a90) },
-        skyH: { value: new T.Color(0xd9e0df) },
-        skyZ: { value: new T.Color(0x6f9cc6) },
-        sunDir: { value: new T.Vector3(-0.53, 0.6, 0.4).normalize() },
-        fogC: { value: new T.Color(0xcdd8dc) },
-        isles: { value: isleU }
-      },
-      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: [
-        'uniform float uTime; uniform vec3 deep; uniform vec3 near; uniform vec3 skyH; uniform vec3 skyZ; uniform vec3 sunDir; uniform vec3 fogC;',
-        'uniform vec3 isles[9]; varying vec3 vW;',
-        'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }',
-        'float noise(vec2 p){ vec2 i=floor(p); vec2 f=fract(p); f=f*f*(3.0-2.0*f);',
-        '  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }',
-        'float wave(vec2 p){ return noise(p*0.35 + vec2(uTime*0.06, uTime*0.04)) * 0.6 + noise(p*1.1 - vec2(uTime*0.11, -uTime*0.05)) * 0.4; }',
-        'void main(){',
-        '  vec2 p = vW.xz; float e = 0.15;',
-        '  float h0 = wave(p); vec2 g = vec2(wave(p + vec2(e, 0.0)) - h0, wave(p + vec2(0.0, e)) - h0) / e;',
-        '  vec3 N = normalize(vec3(-g.x * 0.35, 1.0, -g.y * 0.35));',
-        '  vec3 V = normalize(cameraPosition - vW);',
-        '  float sd = 1e4; for (int i = 0; i < 9; i++) sd = min(sd, length(p - isles[i].xy) - isles[i].z);',
-        '  float shallow = 1.0 - smoothstep(0.0, 7.0, sd);',
-        '  vec3 body = mix(deep, near, shallow * 0.85);',
-        '  float fres = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);',
-        '  vec3 R = reflect(-V, N);',
-        '  vec3 sky = mix(skyH, skyZ, smoothstep(0.0, 0.6, R.y));',
-        '  vec3 c = mix(body, sky, clamp(fres, 0.0, 0.85));',
-        '  float s = max(dot(R, sunDir), 0.0); c += vec3(1.0, 0.93, 0.8) * (pow(s, 400.0) * 5.0 + pow(s, 40.0) * 0.12);',
-        '  float foam = (1.0 - smoothstep(0.0, 0.7, sd)) * (0.55 + 0.45 * noise(p * 2.0 + uTime * 0.25));',
-        '  c = mix(c, vec3(0.82, 0.84, 0.8), foam * 0.45);',
-        '  c = mix(c, fogC, smoothstep(130.0, 390.0, length(cameraPosition - vW)));',
-        '  gl_FragColor = vec4(c, 1.0);',
-        '  #include <tonemapping_fragment>',
-        '  #include <colorspace_fragment>',
-        '}'
-      ].join('\n')
-    });
-    var water = new T.Mesh(new T.CircleGeometry(380, 64), waterMat);
-    water.rotation.x = -Math.PI / 2;
-    water.receiveShadow = false;
-    scene.add(water);
+    // Dry wadi floor with branching gravel beds, terrace shadows and mineral bands.
+    var ISLES = [[0,-8,7.5],[0,20,8],[-28,4,11],[-31,-24,6],[-9,-20,6],[6,-36,12],[28,-14,10],[26,15,11],[36,-44,8.5]];
+    (function terrain(){
+      const seed=rng(471), size=1024;
+      const c=document.createElement('canvas');c.width=c.height=size;
+      const ctx=c.getContext('2d');
+      ctx.fillStyle='#d59d6e';ctx.fillRect(0,0,size,size);
+      ctx.translate(512,512);ctx.scale(4,4);
+      for(let n=0;n<17000;n++){
+        ctx.fillStyle=n%2?'#ffe5b31c':'#a2482514';
+        ctx.beginPath();ctx.ellipse(seed()*256-128,seed()*256-128,seed()*3,seed()*.7,-.25,0,Math.PI*2);ctx.fill();
+      }
+      function bend(z){return 12+6*Math.sin(z*.115)+2*Math.sin(z*.21);}
+      for(let j=0;j<40;j++){
+        ctx.beginPath();
+        for(let z=-130;z<=130;z+=.6){
+          ctx.lineTo(bend(z)+(j-20)*.23*(1+.35*Math.cos(z*.26))+seed()*.45,z);
+        }
+        ctx.strokeStyle=['#ffdfb2','#e2b682','#ebc79d','#f4d6aa','#b88257'][j%5];
+        ctx.lineWidth=.54;ctx.stroke();
+      }
+      for(const [x,z,r] of ISLES){
+        const g=ctx.createRadialGradient(x,z,r*.89,x,z,r*1.45);
+        g.addColorStop(0,'#83472c');g.addColorStop(.48,'#98542a99');g.addColorStop(1,'#dfaa7300');
+        ctx.fillStyle=g;ctx.fillRect(x-r*2,z-r*2,4*r,4*r);
+      }
+      const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+      const bed=new T.Mesh(new T.PlaneGeometry(256,256),new T.MeshStandardMaterial({map:tex,roughness:1}));
+      bed.rotation.x=-Math.PI/2;bed.receiveShadow=true;scene.add(bed);
+      // Continuous eroded chalk escarpment with a steep cap above talus.
+      const pos=[],col=[],angles=192;
+      const layers=[[0,-.45],[8,3],[11,3.5],[17,8],[19,8.4],[20,11],[20.4,12.5],[29,13],[94,10]];
+      const tones=[0xbb7852,0xe4a779,0xc38560,0xf5c593,0xb87d56,0xf8d5a7,0xffe8c0,0xe0b389];
+      function point(i,j){
+        const a=(i%angles)*Math.PI*2/angles;
+        const f=Math.sin(a*5)+.7*Math.sin(a*9)+.26*Math.cos(a*31);
+        const r=58+5*f+layers[j][0]+Math.sin(a*57)*1.3;
+        const y=layers[j][1]*(1+f*.19+.11*Math.sin(3*a));
+        return [r*Math.cos(a),y,r*Math.sin(a)-10];
+      }
+      for(let i=0;i<angles;i++)for(let j=0;j<layers.length-1;j++){
+        const tint=new T.Color(tones[j]).multiplyScalar(.88+seed()*.2);
+        for(const [k,l] of [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]){
+          pos.push(...point(i+k,j+l));col.push(...tint.toArray());
+        }
+      }
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+      const ridges=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,flatShading:true}));
+      scene.add(ridges);
+      const scrub=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshStandardMaterial({roughness:1}),1200);
+      const d=new T.Object3D();
+      for(let i=0;i<240;i++){
+        let x,z;
+        do{x=seed()*120-60;z=seed()*115-65;}while(ISLES.some(([a,b,r])=>Math.hypot(x-a,z-b)<r*1.2));
+        const s=.15+seed()*.85;
+        for(let j=0;j<5;j++){
+          d.position.set(x+seed()*s*2,.08,z+seed()*s*2);
+          d.scale.set(s*.63,s*(.22+seed()*.52),s*.45);d.rotation.y=seed()*6;d.updateMatrix();
+          scrub.setMatrixAt(i*5+j,d.matrix);
+          scrub.setColorAt(i*5+j,new T.Color([0x758059,0x9a9a65,0xcb9266,0xeab681][(i+j%2)%4]));
+        }
+      }
+      scrub.castShadow=true;scene.add(scrub);
+    })();
 
     /* ---------- Lights: one warm afternoon sun, sky fill comes from the environment ---------- */
     var hemi = new T.HemisphereLight(0xd3e2ee, 0x8a7d63, 0.45);
@@ -408,11 +426,29 @@
       var g = makePlace('overview');
       island(0, 0, 7.5, 5, g);
       for (var i = 0; i < 3; i++) cyl(5.4 - i * 1.3, 5.6 - i * 1.3, 0.28, 48, i % 2 ? M.sand : M.sandPale, 0, 1.45 + i * 0.28, 0, g);
-      var mono = box(1.6, 6, 1.6, M.ink, 0, 5.2, 0, g);
-      mono.rotation.y = Math.PI / 4;
-      var inlay = box(0.18, 4.6, 1.64, M.lampTurq, 0, 5.4, 0, g);
-      inlay.rotation.y = Math.PI / 4;
-      inlay.castShadow = false;
+      // A sculpted, open folio at the junction of the seven paths.
+      const book=new T.Group();g.add(book);book.position.y=2.6;book.rotation.x=.38;
+      for(const side of [-1,1]){
+        const cover=box(3.45,.26,4.6,M.turqDeep,side*1.7,.15,0,book);
+        cover.rotation.z=side*.11;
+        for(let i=0;i<6;i++){
+          const page=new T.PlaneGeometry(3.36,4.32,16,1);
+          const pts=page.attributes.position;
+          for(let k=0;k<pts.count;k++){
+            const u=pts.getX(k)/3.36+.5;
+            pts.setXYZ(k,side*u*3.36,.2+i*.105+.42*u+(.28+i*.09)*Math.sin(Math.PI*u),pts.getY(k));
+          }
+          page.computeVertexNormals();book.add(shadow(new T.Mesh(page,M.page),true,true));
+        }
+      }
+      box(.25,.08,3.3,M.coral,0,.79,1.1,book);
+      const brass=new T.MeshStandardMaterial({color:0xe59b42,metalness:.42,roughness:.32});
+      for(let n=0;n<2;n++){
+        const orbit=new T.Mesh(new T.TorusGeometry(1.7,.045,6,48),brass);
+        orbit.position.y=5.7;orbit.rotation.set(.46,n*1.5,.35);g.add(orbit);
+      }
+      const globe=new T.Mesh(new T.SphereGeometry(.78,20,16),M.coral);globe.position.y=5.7;g.add(globe);
+
       for (var a = 0; a < 6; a++) {
         var ang = a / 6 * Math.PI * 2;
         lampPost(Math.cos(ang) * 6.4, Math.sin(ang) * 6.4, g, 1.2);
@@ -473,11 +509,28 @@
       }
       cyl(3.6, 3.7, 0.35, 40, M.turqDeep, 0, 1.4, 0, g);
       box(0.7, 1.2, 0.5, M.wood, -1.2, 2.15, 0, g);
-      // Coral canopy arc over the tiers
-      var canopy = shadow(new T.Mesh(new T.TorusGeometry(8.2, 0.16, 8, 60, Math.PI), M.coral), true, false);
-      canopy.rotation.set(-Math.PI / 2 + 0.55, 0, Math.PI / 2);
-      canopy.position.set(-0.6, 5.8, 0);
-      g.add(canopy);
+      // Teaching board with a tray and two supports under the shade sails.
+      const board=new T.Group();board.position.set(-3.6,3.1,0);g.add(board);
+      box(.19,2.32,4.42,M.wood,0,0,0,board);
+      box(.08,2.10,4.2,M.turqDeep,.1,0,0,board);
+      box(.31,.09,4.4,M.wood,.12,-1.1,0,board);
+      for(const z of [-1.65,1.65])box(.12,1.3,.12,M.wood,0,-1.45,z,board);
+      const line=new T.LineBasicMaterial({color:0xffe7a7});
+      for(const z of [-1.4,0,1.4]){
+        const ring=new T.Mesh(new T.TorusGeometry(.29,.024,5,22),M.page);
+        ring.rotation.y=Math.PI/2;ring.position.set(.16,z===0?.43:-.23,z);board.add(ring);
+      }
+      board.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(.16,-.09,-1.13),new T.Vector3(.16,.32,-.28)]),line));
+      board.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(.16,-.09,1.13),new T.Vector3(.16,.32,.28)]),line));
+      const fabric=M.turqDeep.clone();fabric.side=T.DoubleSide;
+      const amber=M.coral.clone();amber.side=T.DoubleSide;
+      const posts=[[-3,6,-7],[-8,8,0],[-3,6,7],[1,7,0]];
+      for(const [x,y,z] of posts)cyl(.07,.1,y-1.3,8,M.wood,x,(y+1.3)/2,z,g);
+      for(const [i,j,k,mat] of [[0,1,3,fabric],[1,2,3,amber]]){
+        const geo=new T.BufferGeometry();
+        geo.setAttribute('position',new T.Float32BufferAttribute([...posts[i],...posts[j],...posts[k]],3));
+        geo.computeVertexNormals();g.add(shadow(new T.Mesh(geo,mat),true,true));
+      }
       // Desks with stacks of books on the forecourt
       var bookMats = [M.coral, M.turq, M.sandPale, M.ink];
       for (var d = 0; d < 6; d++) {
@@ -530,18 +583,23 @@
         var q0 = pts[s], q1 = pts[s + 1];
         var mid = q0.clone().add(q1).multiplyScalar(0.5);
         var len = q0.distanceTo(q1);
-        var plank = box(len + 0.05, 0.18, 2.2, s % 2 ? M.sand : M.sandPale, mid.x, mid.y, mid.z, g);
+        var plank = box(len + 0.05, 0.18, 2.2, M.coral, mid.x, mid.y, mid.z, g);
         plank.lookAt(q1.x + g.position.x, q1.y, q1.z + g.position.z);
         plank.rotateY(Math.PI / 2);
       }
       var archCurve = new T.QuadraticBezierCurve3(
         new T.Vector3(a.x + 3.5, 0, a.z + 0.4), new T.Vector3(0, 7.2, 0), new T.Vector3(b.x - 3.5, 0, b.z - 0.4));
       [-1.15, 1.15].forEach(function (off) {
-        var tube = shadow(new T.Mesh(new T.TubeGeometry(archCurve, 40, 0.18, 8, false), M.turq), true, false);
+        var tube = shadow(new T.Mesh(new T.TubeGeometry(archCurve, 40, 0.32, 8, false), M.coral), true, false);
         tube.position.z = off;
         tube.position.x = -off * 0.18;
         g.add(tube);
       });
+      for(const side of [-1,1]){
+        const path=pts.map(v=>new T.Vector3(v.x-.19*side,v.y+1.05,v.z+side));
+        g.add(shadow(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path),24,.11,6,false),M.coral),true,true));
+        for(let i=0;i<path.length;i+=2)cyl(.09,.09,1.05,6,M.coral,path[i].x,path[i].y-.52,path[i].z,g);
+      }
       // Cables from towers to deck
       var cableMat = new T.LineBasicMaterial({ color: 0xbfe9e2, transparent: true, opacity: 0.55 });
       var cablePts = [];
@@ -730,6 +788,15 @@
     var beacon;
     (function () {
       var g = makePlace('observatory');
+      const gold=new T.MeshStandardMaterial({color:0xebb358,metalness:.46,roughness:.36});
+      for(let i=0;i<10;i++){
+        const a=i*Math.PI/5;
+        const win=box(.95,2.35,.14,M.turqDeep,3.11*Math.sin(a),8.05,3.11*Math.cos(a),g);
+        win.rotation.y=a;
+        const arch=cyl(.48,.48,.14,16,M.turqDeep,win.position.x,9.22,win.position.z,g);
+        arch.rotation.order='YXZ';arch.rotation.set(Math.PI/2,a,0);
+      }
+      cyl(3.22,3.22,.23,48,gold,0,12.1,0,g);
       island(0, 0, 8.5, 12, g);
       // Rock pedestal
       var rockGeo = new T.CylinderGeometry(6.2, 8, 3.6, 9, 1);
@@ -739,7 +806,7 @@
       var balc = shadow(new T.Mesh(new T.TorusGeometry(3.6, 0.12, 8, 48), M.turq), true, false);
       balc.rotation.x = Math.PI / 2; balc.position.y = 10.6; g.add(balc);
       cyl(3.7, 3.7, 0.18, 40, M.sandPale, 0, 10.45, 0, g);
-      var dome = shadow(new T.Mesh(new T.SphereGeometry(3.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.sandPale), true, true);
+      var dome = shadow(new T.Mesh(new T.SphereGeometry(3.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M.turqDeep), true, true);
       dome.position.y = 12.1; g.add(dome);
       var slit = box(0.9, 3.4, 3.4, M.ink, 0, 13.2, 0.4, g); slit.rotation.x = -0.35; slit.castShadow = false;
       var scope = cyl(0.35, 0.5, 4.2, 16, M.turq, 0, 14.0, 1.6, g);
@@ -800,33 +867,7 @@
       scene.add(pierGroup);
     })();
 
-    /* Scattered rocks and distant ridges for depth */
-    (function () {
-      var r4 = rng(99);
-      for (var i = 0; i < 26; i++) {
-        var a = r4() * Math.PI * 2, d = 55 + r4() * 60;
-        var x = Math.cos(a) * d, z = Math.sin(a) * d - 10;
-        var s = 1 + r4() * 3.5;
-        var geo = new T.DodecahedronGeometry(s, 0);
-        var m = new T.Mesh(geo, r4() > 0.5 ? M.rock : M.cliff);
-        m.position.set(x, s * 0.25, z);
-        m.rotation.set(r4(), r4() * 3, r4());
-        m.scale.y = 0.55 + r4() * 0.6;
-        scene.add(m);
-      }
-      var ridgeMat = new T.MeshStandardMaterial({ color: 0x1a2c42, roughness: 1, flatShading: true });
-      for (var j = 0; j < 22; j++) {
-        var aa = j / 22 * Math.PI * 2;
-        var dd = 170 + (j % 3) * 18;
-        var h = 14 + ((j * 7) % 5) * 6;
-        var cone = new T.Mesh(new T.ConeGeometry(26 + (j % 4) * 6, h, 5), ridgeMat);
-        cone.position.set(Math.cos(aa) * dd, h / 2 - 2, Math.sin(aa) * dd);
-        cone.rotation.y = j;
-        scene.add(cone);
-      }
-    })();
-
-    /* Active-place marker ring on the water */
+    // Ground selection ring
     var marker = new T.Mesh(new T.RingGeometry(1, 1.12, 96), new T.MeshBasicMaterial({ color: PALETTE.turq, transparent: true, opacity: 0.55, fog: false }));
     marker.rotation.x = -Math.PI / 2;
     marker.position.y = 0.08;
@@ -862,6 +903,7 @@
       var src = (opts.imageSources && opts.imageSources[d.img]) || d.img;
       if (!canUseImages && src.indexOf('data:') !== 0) { useCanvas(); return; }
       new T.TextureLoader().load(src, function (tex) {
+        if(disposed){tex.dispose();return;}
         tex.colorSpace = T.SRGBColorSpace;
         face.material.map = tex; face.material.color.set(0xffffff);
         face.material.emissiveMap = tex; face.material.emissiveIntensity = 0.3; face.material.needsUpdate = true;
@@ -890,6 +932,30 @@
       });
     }
     applyWorldUV(scene);
+    // Bake opaque, fixed components by material; original meshes remain raycast targets.
+    function batchStatic(root){
+      root.updateMatrixWorld(true);
+      const batches=new Map();
+      root.traverse(o=>{
+        if(!o.isMesh || o.isInstancedMesh || !o.visible || o.material.transparent ||
+          !['BoxGeometry','CylinderGeometry'].includes(o.geometry.type) ||
+          ![M.sand,M.sandPale,M.ink,M.wood,M.turq,M.turqDeep,M.coral,M.page,M.bark].includes(o.material))return;
+        const key=[o.material.uuid,o.castShadow,o.receiveShadow].join(':');
+        if(!batches.has(key))batches.set(key,[]);
+        batches.get(key).push(o);
+      });
+      for(const group of batches.values()){
+        if(group.length<4)continue;
+        const first=group[0];
+        const merged=mergeGeos(group.map(o=>{
+          o.visible=false;
+          return o.geometry.clone().applyMatrix4(o.matrixWorld);
+        }));
+        root.add(shadow(new T.Mesh(merged,first.material),first.castShadow,first.receiveShadow));
+      }
+    }
+    batchStatic(scene);
+
 
     /* =====================================================================
        Interiors. Each of the seven areas has an enterable room built lazily
@@ -939,6 +1005,13 @@
       x.fillStyle = gr; x.fillRect(0, 0, 16, 256);
       var vt = new T.CanvasTexture(c); vt.colorSpace = T.SRGBColorSpace; ownedTextures.push(vt);
       RM.view = new T.MeshBasicMaterial({ map: vt, fog: false, toneMapped: false, color: 0xdddddd });
+      RM.landscape=RM.view.clone();
+      new T.TextureLoader().load('/goblinai-v2/assets/zin-window.webp',tex=>{
+        if(disposed){tex.dispose();return;}
+        tex.colorSpace=T.SRGBColorSpace;
+        RM.landscape.map=tex;RM.landscape.color.set(0xffffff);RM.landscape.needsUpdate=true;
+        requestRender();
+      });
       return RM;
     }
 
@@ -1039,7 +1112,17 @@
       var glass = new T.Mesh(new T.PlaneGeometry(RD, gh), RM.glass); glass.position.set(RW / 2, sill + gh / 2, 0); glass.rotation.y = -Math.PI / 2; g.add(glass);
       for (var i = 0; i <= 6; i++) bx(0.06, gh, 0.06, RM.bronze, RW / 2 - 0.02, sill + gh / 2, -RD / 2 + i * RD / 6, g);
       bx(0.06, 0.05, RD, RM.bronze, RW / 2 - 0.02, sill + 0.02, 0, g); bx(0.06, 0.05, RD, RM.bronze, RW / 2 - 0.02, RH - 0.47, 0, g);
-      var view = new T.Mesh(new T.PlaneGeometry(RD * 3, RH * 3), RM.view); view.position.set(RW / 2 + 6, RH * 0.7, 0); view.rotation.y = -Math.PI / 2; g.add(view);
+      var view = new T.Mesh(new T.PlaneGeometry(18.6,6.2), RM.landscape); view.position.set(RW / 2 + 6, 1.88, 0); view.rotation.y = -Math.PI / 2; g.add(view);
+      // An oak rail, slatted wall and a low shelf frame the reading surface.
+      const frameZ=-RD/2+.12;
+      bx(4.55,.085,.34,RM.timber,0,.57,frameZ+.1,g);
+      bx(3.9,.035,.04,RM.led,0,.51,frameZ+.2,g);
+      for(const side of [-1,1]){
+        for(let strip=0;strip<5;strip++)bx(.055,2.7,.075,RM.timber,side*(1.76+strip*.113),1.67,frameZ,g);
+        for(let vol=0;vol<3;vol++){
+          bx(.46,.07,.23,[M.turqDeep,M.page,M.coral][vol],side*(1.38+vol*.03),.65+.07*vol,frameZ+.09,g);
+        }
+      }
       // Skirting
       bx(RW, 0.1, 0.02, RM.timber, 0, 0.05, -RD / 2 + 0.09, g); bx(0.02, 0.1, RD, RM.timber, -RW / 2 + 0.09, 0.05, 0, g);
       // Ceiling
@@ -1105,7 +1188,8 @@
       var pic = new T.Mesh(new T.PlaneGeometry(w, h), mat); pic.position.z = 0.04; f.add(pic);
       photoStats.total++;
       new T.ImageLoader().load(ph.src, function (img) {
-        var cw = portrait ? 800 : 1600, chh = Math.round(cw / a);
+        if(disposed)return;
+        var cw = Math.min(img.naturalWidth,coarse ? 640 : 1200), chh = Math.round(cw / a);
         var c = document.createElement('canvas'); c.width = cw; c.height = chh;
         var x = c.getContext('2d');
         x.fillStyle = '#efe9dd'; x.fillRect(0, 0, cw, chh);
@@ -1234,8 +1318,8 @@
         c.traverse(function (o) {
           if (!o.isMesh) return;
           var transparent = o.material && o.material.transparent;
-          o.castShadow = furn && !transparent && o.material !== RM.view;
-          o.receiveShadow = !transparent && o.material !== RM.view;
+          o.castShadow = furn && !transparent && o.material !== RM.view && o.material !== RM.landscape;
+          o.receiveShadow = !transparent && o.material !== RM.view && o.material !== RM.landscape;
         });
       });
       applyWorldUV(g);
@@ -1351,8 +1435,9 @@
 
     function viewFor(id) {
       var v = placeById(id).view;
-      var narrow = container.clientWidth < 700;
-      var r = v.r * (narrow ? (id === 'overview' ? 1.35 : 1.25) : 1);
+      const aspect=container.clientWidth/Math.max(container.clientHeight,1);
+      const radius=id==='overview'?Math.max(37,48/aspect):Math.max(9.6,10.8/aspect)*(v.r/24);
+      const r=radius/Math.tan(camera.fov*Math.PI/360);
       return { t: new T.Vector3(v.t[0], v.t[1], v.t[2]), theta: v.theta, phi: v.phi, r: r };
     }
     function applyCamera() {
@@ -1362,12 +1447,7 @@
         cam.target.y + cam.r * Math.cos(cam.phi),
         cam.target.z + cam.r * sp * Math.cos(cam.theta));
       camera.lookAt(cam.target);
-      var cw = container.clientWidth, ch = container.clientHeight;
-      if (cw > 1020) {
-        camera.setViewOffset(cw, ch, cw * (document.documentElement.dir === 'rtl' ? 0.12 : -0.12), 0, cw, ch);
-      } else {
-        camera.clearViewOffset();
-      }
+      camera.clearViewOffset();
     }
     function setInstant(v) {
       cam.target.copy(v.t); cam.theta = v.theta; cam.phi = v.phi; cam.r = v.r;
@@ -1388,7 +1468,7 @@
       }
       tween = {
         from: { t: cam.target.clone(), theta: cam.theta, phi: cam.phi, r: cam.r },
-        to: v, start: performance.now(), dur: o.duration || 1500
+        to: v, start: performance.now(), dur: o.duration || 850
       };
       // Lift the arc when travelling far so the path reads as flight, not a slide.
       tween.lift = Math.min(18, tween.from.t.distanceTo(v.t) * 0.25);
@@ -1418,7 +1498,7 @@
       if (room.id) return; // fixed eye point inside rooms
       tween = null;
       userMoved = true;
-      cam.r = clamp(cam.r * factor, 9, 140);
+      cam.r = clamp(cam.r * factor, 9, Math.max(150,viewFor("overview").r*1.2));
       applyCamera();
       lastInteraction = performance.now();
       requestRender();
@@ -1435,7 +1515,7 @@
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 1) { dragStart = { x: e.clientX, y: e.clientY }; moved = 0; }
       if (pointers.size === 2) {
-        var ps = Array.from(pointers.values());
+        moved=10; var ps = Array.from(pointers.values());
         pinchDist = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
       }
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
@@ -1446,7 +1526,7 @@
       var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
       prev.x = e.clientX; prev.y = e.clientY;
       if (pointers.size === 2) {
-        var ps = Array.from(pointers.values());
+        moved=10; var ps = Array.from(pointers.values());
         var d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
         if (pinchDist > 0) zoom(pinchDist / d);
         pinchDist = d; moved += 10;
@@ -1468,9 +1548,10 @@
     }
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
+    canvas.addEventListener('lostpointercapture',endPointer);
     canvas.addEventListener('pointerleave', function () { canvas.style.cursor = ''; });
     canvas.addEventListener('wheel', function (e) {
-      if (!e.ctrlKey && !e.metaKey) return; // plain wheel keeps scrolling the page
+      if (room.id || (!e.ctrlKey && !e.metaKey)) return; // preserve page scroll inside rooms
       e.preventDefault();
       zoom(1 + clamp(e.deltaY, -60, 60) * 0.004);
     }, { passive: false });
@@ -1538,10 +1619,11 @@
     var clock = performance.now();
 
     function requestRender() { needsRender = true; wake(); }
+    var autoOrbit=false;
     function wantsLoop() {
       if (paused || !visible || document.hidden) return false;
       // Rooms are static: render on demand there even when motion is allowed.
-      return needsRender || !!tween || pointers.size > 0 || (!reduced && !room.id);
+      return needsRender || !!tween || pointers.size > 0 || (!reduced && autoOrbit && !room.id);
     }
     function wake() {
       if (running || !wantsLoop()) return;
@@ -1568,13 +1650,12 @@
         cam.r = tween.from.r + (tween.to.r - tween.from.r) * e + Math.sin(Math.PI * e) * tween.lift;
         applyCamera();
         if (k >= 1) { tween = null; if (opts.onArrive) opts.onArrive(current); }
-      } else if (!reduced && current === 'overview' && pointers.size === 0 && now - lastInteraction > 3500) {
+      } else if (!reduced && autoOrbit && current === 'overview' && pointers.size === 0 && now - lastInteraction > 3500) {
         cam.theta += dt * 0.025;
         applyCamera();
       }
 
-      if (!reduced) {
-        waterMat.uniforms.uTime.value = t;
+      if (!reduced && autoOrbit) {
         for (var i = 0; i < animated.length; i++) animated[i](t);
         if (beacon) beacon.material.emissiveIntensity = 2.2 + Math.sin(t * 2.0) * 1.2;
         marker.material.opacity = 0.35 + Math.sin(t * 1.6) * 0.18;
@@ -1595,11 +1676,13 @@
     function resize() {
       var w = container.clientWidth, h = container.clientHeight;
       if (!w || !h) return;
+      renderer.setPixelRatio(Math.min(dprCap,window.devicePixelRatio||1,Math.sqrt(3200000/(w*h))));
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      if (room.id) { applyRoomCamera(); requestRender(); return; }
+      if (room.id) { room.saved=null; applyRoomCamera(); requestRender(); return; }
       camera.fov = w < 700 ? 46 : 38;
       camera.updateProjectionMatrix();
+      if (tween) tween.to=viewFor(current);
       if (!tween) {
         if (!userMoved) setInstant(viewFor(current));
         else applyCamera();
@@ -1643,7 +1726,7 @@
         room: null,
         yaw: 0,
         pitch: 0,
-        build: 'rooms-1'
+        build: 'zin-2'
       },
       rooms: Object.keys(ROOM_SPECS),
       enterRoom: function (id) { return enterRoom(id); },
@@ -1663,6 +1746,7 @@
       onPick: function (cb) { onPick = cb; },
       onStele: function (cb) { onStele = cb; },
       attachHotspots: function (map) { hotspotEls = map; requestRender(); },
+      spin: function(on){autoOrbit=on;lastInteraction=0;requestRender();},
       setPaused: function (p) { paused = !!p; if (paused) api.state.fps = null; if (!paused) { resize(); requestRender(); } },
       setReducedMotion: function (r) {
         reduced = !!r; api.state.reducedMotion = reduced;
@@ -1699,7 +1783,7 @@
     function dispose() {
       if (disposed) return;
       disposed = true; paused = true;
-      cancelAnimationFrame(rafId);
+      cancelAnimationFrame(rafId);cancelAnimationFrame(hoverRaf);
       ro.disconnect(); io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       var geos = new Set(), mats = new Set();

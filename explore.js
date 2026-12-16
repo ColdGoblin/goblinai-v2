@@ -71,7 +71,7 @@
   var left = el('div', 'room-ui__main'); left.appendChild(exitBtn);
   // Presets so both sides of the room are discoverable without guessing a drag.
   var presets = el('div', 'room-ui__presets');
-  [['screen', M.readScreen], ['photos', M.viewPhotos]].forEach(function (d) {
+  [['screen',rtl?'מסך':'Screen'], ['photos',rtl?'תמונות':'Photos'],['view',rtl?'נוף':'View']].forEach(function (d) {
     var b = el('button', 'room-ui__preset', d[1]); b.type = 'button'; b.setAttribute('data-preset', d[0]);
     presets.appendChild(b);
   });
@@ -147,7 +147,7 @@
   }
 
   function showRoomUi(id) {
-    inRoom = id;
+    inRoom = id;refreshBar();
     roomUi.hidden = !id; screen.hidden = !id; camBox.hidden = !!id || !api;
     stage.classList.toggle('is-room', !!id);
     if (id) { page = id === 'garden' ? stele : 0; drawScreen(); }
@@ -155,6 +155,7 @@
 
   function enterRoom(id) {
     if (!api || !api.enterRoom(id)) return;
+    stopSpin();
     showRoomUi(id);
     var cv = api.canvas;
     if (!reduceMq.matches && cv) { cv.classList.remove('is-entering'); void cv.offsetWidth; cv.classList.add('is-entering'); }
@@ -167,17 +168,17 @@
   }
   function leaveRoom(focus) {
     if (!inRoom) return;
-    if (api) api.exitRoom();
+    if (api) { api.exitRoom(); if(focus)api.goTo(place); }
     showRoomUi(null);
     say(M.ready);
-    render();
+    refreshBar();render();
     if (focus) worldEl.focus({ preventScroll: true });
   }
 
   function select(id, o) {
     o = o || {};
     if (!data.places[id]) return;
-    place = id;
+    place = id;refreshBar();
     document.querySelectorAll('.places li').forEach(function (li) { li.classList.toggle('is-active', li.getAttribute('data-place') === id); });
     document.querySelectorAll('.pick').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-place') === id)); });
     hotBox.querySelectorAll('.hot').forEach(function (h) { h.classList.toggle('is-active', h.getAttribute('data-place') === id); });
@@ -186,7 +187,7 @@
       poster.querySelectorAll('.p-isle').forEach(function (g) { g.classList.toggle('is-active', g.getAttribute('data-place') === id); });
     }
     if (api) {
-      if (id === 'overview') { leaveRoom(false); api.reset(); }
+      if (id === 'overview') { leaveRoom(false); api.goTo('overview',o); }
       else if (o.exterior) { leaveRoom(false); api.goTo(id, o); }
       else enterRoom(id);
     }
@@ -196,6 +197,101 @@
   document.querySelectorAll('.pick').forEach(function (b) {
     b.addEventListener('click', function () { select(b.getAttribute('data-place')); });
   });
+
+  // Keep navigation reachable even when zoom hides the projected pins.
+  const text=(he,en)=>rtl?he:en;
+  const bar=el('div','tourbar');
+  bar.hidden=true;
+  stage.appendChild(bar);
+  function action(parent,label,fn,cls){
+    const b=el('button',cls||'tour-action',label);b.type='button';b.onclick=fn;parent.appendChild(b);return b;
+  }
+  const picker=el('select','tour-select');
+  picker.setAttribute('aria-label',text('בחירת מקום','Choose a place'));
+  const names=rtl?['מפת הקמפוס','בית המתרגם','סדנאות','גשר ההטמעה','ספרייה','מעבדה','גן ההמלצות','מצפה']:['Campus map','Studio','Workshops','Bridge','Library','Lab','Garden','Observatory'];
+  ORDER.forEach((id,i)=>picker.add(new Option((i+1)+' · '+names[i],id)));
+  bar.appendChild(picker);
+  function visit(id){
+    if(!api)return;
+    stopSpin();
+    select(id,{exterior:true});
+    say(data.places[id].title);
+  }
+  picker.onchange=()=>visit(picker.value);
+  const inside=action(bar,text('כניסה לחדר','Enter room'),()=>{stopSpin();select(place);},'tour-action enter-place');
+  const spin=action(bar,text('סיבוב','Orbit'),()=>{
+    const on=spin.getAttribute('aria-pressed')!=='true';
+    spin.setAttribute('aria-pressed',String(on));api.spin(on);
+    spin.textContent=on?text('עצירה','Stop'):text('סיבוב','Orbit');
+  });
+  function stopSpin(){
+    if(api)api.spin(false);
+    spin.setAttribute('aria-pressed','false');spin.textContent=text('סיבוב','Orbit');
+  }
+  const gallery=action(bar,text('גלריה','Gallery'),openGallery);
+  const nextRoom=action(bar,text('הבא','Next'),()=>select(ORDER[ORDER.indexOf(inRoom)%7+1]));
+  const readRoom=action(bar,text('קריאה','Read'),()=>{
+    const content=document.getElementById('room-'+inRoom);
+    const reader=el('dialog','tour-reader');
+    const close=action(reader,text('סגירה','Close'),()=>reader.close());
+    const title=el('h2',null,data.places[inRoom].title);
+    reader.setAttribute('aria-label',title.textContent);reader.append(title);
+    for(const child of content.children){
+      if(child.tagName==='SUMMARY')continue;
+      const copy=child.cloneNode(true);
+      copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+      reader.append(copy);
+    }
+    reader.onkeydown=e=>e.stopPropagation();
+    reader.onclose=()=>reader.remove();
+    stage.appendChild(reader);reader.showModal();close.focus();
+  });
+  const full=action(bar,'⛶',async()=>{
+    try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen();}
+    catch(e){say(text('מסך מלא אינו זמין','Full screen unavailable'));}
+  },'tour-action expand');
+  full.hidden=!document.fullscreenEnabled;
+  function fullLabel(){
+    const label=document.fullscreenElement?text('יציאה ממסך מלא','Exit full screen'):text('מסך מלא','Full screen');
+    full.title=label;full.setAttribute('aria-label',label);
+  }
+  document.addEventListener('fullscreenchange',fullLabel);fullLabel();
+  nextRoom.setAttribute('aria-label',text('החדר הבא','Next room'));
+  function refreshBar(){
+    bar.hidden=!api;
+    picker.value=place;picker.hidden=!!inRoom;
+    inside.hidden=!!inRoom||place==='overview';
+    spin.hidden=!!inRoom||place!=='overview'||reduceMq.matches;
+    gallery.hidden=nextRoom.hidden=readRoom.hidden=!inRoom;
+  }
+  stage.addEventListener('pointerdown',e=>{if(!spin.contains(e.target)&&spin.getAttribute('aria-pressed')==='true')stopSpin();});
+  stage.addEventListener('keydown',e=>{if(!spin.contains(e.target))stopSpin();});
+  const dlg=el('dialog','tour-gallery');
+  dlg.setAttribute('aria-label',text('תמונות ואיורים','Photos and illustrations'));
+  stage.appendChild(dlg);
+  const large=el('img'),cap=el('p');cap.setAttribute('aria-live','polite');
+  dlg.append(large,cap);
+  const tools=el('div','gallery-actions');dlg.appendChild(tools);
+  action(tools,M.prev,()=>slide(-1));
+  action(tools,text('סגירה','Close'),()=>dlg.close());
+  action(tools,M.nextPage,()=>slide(1));
+  let slides=[],slideIndex=0;
+  function slide(step){
+    slideIndex=(slideIndex+step+slides.length)%slides.length;
+    const item=slides[slideIndex];
+    large.src=item.src;large.alt=item.caption;
+    cap.textContent=(slideIndex+1)+' / '+slides.length+' · '+item.caption;
+  }
+  function openGallery(){
+    slides=[...data.rooms[inRoom].photos];slideIndex=0;
+    slide(0);dlg.showModal();
+  }
+  dlg.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();slide((e.key==='ArrowRight'?1:-1)*(rtl?-1:1));}
+  });
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+  reduceMq.addEventListener('change',()=>{stopSpin();refreshBar();});
 
   /* ---------- fallback decision ---------- */
   var forced = /[?&]fallback=1\b/.test(location.search);
@@ -224,27 +320,32 @@
     if (api && api.dispose) { try { api.dispose(); } catch (e) { /* context already gone */ } }
     var cv = worldEl.querySelector('canvas'); if (cv) cv.remove();
     api = null; window.__goblinWorld = null;
-    say(msg);
+    refreshBar();enter.disabled=false;enter.hidden=false;say(msg);
   }
 
   /* Hide projected labels that would clip at the stage edge or sit under the controls. */
   var hotEls = {};
-  function yieldLabels() {
-    var sr = stage.getBoundingClientRect(), cr = camBox.getBoundingClientRect();
-    Object.keys(hotEls).forEach(function (k) {
-      var e = hotEls[k]; if (e.style.visibility === 'hidden') return;
-      var r = e.getBoundingClientRect();
-      var out = r.left < sr.left + 8 || r.right > sr.right - 8 || r.top < sr.top + 8 || r.bottom > sr.bottom - 8;
-      var underCam = !(r.right < cr.left - 8 || r.left > cr.right + 8 || r.bottom < cr.top - 8 || r.top > cr.bottom + 8);
-      e.style.opacity = out || underCam ? '0' : '';
-      e.style.pointerEvents = out || underCam ? 'none' : '';
-    });
+  function yieldLabels(){
+    const bounds=stage.getBoundingClientRect();
+    const used=[camBox,bar].filter(n=>!n.hidden).map(n=>n.getBoundingClientRect());
+    const labels=Object.entries(hotEls).filter(([id,e])=>e.style.visibility!=='hidden')
+      .sort(([a],[b])=>Number(b===place)-Number(a===place))
+      .map(([id,e])=>[id,e,e.getBoundingClientRect()]);
+    for(const [id,e,r] of labels){
+      const outside=r.left<bounds.left+3||r.right>bounds.right-3||r.top<bounds.top+3||r.bottom>bounds.bottom-3;
+      const clash=used.some(q=>!(r.right+2<q.left||r.left>q.right+2||r.bottom+2<q.top||r.top>q.bottom+2));
+      const hide=outside||clash||id==='overview';
+      e.style.opacity=hide?'0':'';
+      e.style.pointerEvents=hide?'none':'';
+      e.setAttribute('aria-hidden',String(hide));
+      if(!hide)used.push(r);
+    }
   }
 
   enter.addEventListener('click', function () {
     enter.disabled = true;
     say(M.loading);
-    load('/goblinai-v2/vendor/three.min.js').then(function () { return load('/goblinai-v2/world.js'); }).then(function () {
+    load('/goblinai-v2/vendor/three.min.js').then(function () { return load('/goblinai-v2/world.js?v=zin3d1'); }).then(function () {
       worldEl.setAttribute('role', 'application');
       worldEl.tabIndex = 0;
       api = window.GoblinWorld.init(worldEl, {
@@ -264,13 +365,14 @@
       camBox.hidden = false;
       ORDER.forEach(function (id) {
         var b = el('button', 'hot', data.places[id].title);
-        b.type = 'button'; b.tabIndex = -1; b.setAttribute('data-place', id);
-        b.addEventListener('click', function () { select(id); });
+        b.type='button';b.tabIndex=-1;b.dataset.number=ORDER.indexOf(id)+1;b.title=data.places[id].title;
+        b.setAttribute('aria-label',data.places[id].title); b.setAttribute('data-place', id);
+        b.addEventListener('click', function () { if(place===id) select(id);else visit(id); });
         hotBox.appendChild(b); hotEls[id] = b;
       });
       api.attachHotspots(hotEls);
       api.attachScreen(screen);
-      api.onPick(function (id) { select(id); });
+      api.onPick(function (id) { if(place===id)select(id);else visit(id); });
       api.onStele(function (i) { stele = i; api.setActiveStele(i); });
       api.setActiveStele(stele);
       // The 3D view opens on the campus; a later choice enters a room.
@@ -284,7 +386,7 @@
   camBox.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !api) return;
     var a = b.getAttribute('data-cam');
-    var s = rtl ? -1 : 1;
+    var s = 1;
     if (a === 'left') api.orbit(0.35 * s, 0);
     else if (a === 'right') api.orbit(-0.35 * s, 0);
     else if (a === 'in') api.zoom(0.82);
@@ -305,7 +407,7 @@
     var b = e.target.closest('button'); if (!b || !api) return;
     var w = b.getAttribute('data-preset');
     // Photographs hang on the left wall (yaw +90°); the screen is straight ahead (yaw 0).
-    if (w === 'photos') api.lookTo(Math.PI / 2, 0); else api.resetRoomView();
+    if (w === 'photos') api.lookTo(Math.PI / 2, 0); else if(w==='view')api.lookTo(-Math.PI/2,0);else api.resetRoomView();
   });
 
   worldEl.addEventListener('keydown', function (e) {
@@ -339,6 +441,7 @@
     e.preventDefault(); leaveRoom(true);
   });
 
+  new ResizeObserver(()=>{if(inRoom && screen.classList.contains('is-narrow')!==(stage.clientWidth<700))drawScreen();}).observe(stage);
   var narrowWas = null;
   window.addEventListener('resize', function () {
     var n = stage.clientWidth < 700;
