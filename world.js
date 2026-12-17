@@ -60,6 +60,7 @@
   function init(container, opts) {
     opts = opts || {};
     var T = window.THREE;
+    const oxford=document.documentElement.lang.startsWith('en');
     if (!T || !T.WebGLRenderer) throw new Error('three-missing');
 
     var coarse = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
@@ -291,7 +292,7 @@
       const seed=rng(471), size=1024;
       const c=document.createElement('canvas');c.width=c.height=size;
       const ctx=c.getContext('2d');
-      ctx.fillStyle='#d59d6e';ctx.fillRect(0,0,size,size);
+      ctx.fillStyle=oxford?'#8eaa63':'#d59d6e';ctx.fillRect(0,0,size,size);
       ctx.translate(512,512);ctx.scale(4,4);
       for(let n=0;n<17000;n++){
         ctx.fillStyle=n%2?'#ffe5b31c':'#a2482514';
@@ -303,7 +304,7 @@
         for(let z=-130;z<=130;z+=.6){
           ctx.lineTo(bend(z)+(j-20)*.23*(1+.35*Math.cos(z*.26))+seed()*.45,z);
         }
-        ctx.strokeStyle=['#ffdfb2','#e2b682','#ebc79d','#f4d6aa','#b88257'][j%5];
+        ctx.strokeStyle=oxford?['#488390','#569399','#589ba1','#6ca6a0'][j%4]:['#ffdfb2','#e2b682','#ebc79d','#f4d6aa','#b88257'][j%5];
         ctx.lineWidth=.54;ctx.stroke();
       }
       for(const [x,z,r] of ISLES){
@@ -314,6 +315,45 @@
       const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
       const bed=new T.Mesh(new T.PlaneGeometry(256,256),new T.MeshStandardMaterial({map:tex,roughness:1}));
       bed.rotation.x=-Math.PI/2;bed.receiveShadow=true;scene.add(bed);
+      if(oxford){
+        const stone=new T.MeshStandardMaterial({color:0xe5ce9f}), slate=new T.MeshStandardMaterial({color:0x405369}),glass=new T.MeshStandardMaterial({color:0x344049});
+        const batch=new Map();
+        function part(mat,shape,x,y,z,w,h,d,a=0){
+          const key=mat.uuid+shape;
+          if(!batch.has(key))batch.set(key,{mat,shape,items:[]});
+          const obj=new T.Object3D();obj.position.set(x,y,z);obj.rotation.y=a;obj.scale.set(w,h,d);obj.updateMatrix();
+          batch.get(key).items.push(obj.matrix);
+        }
+        for(let i=0;i<42;i++){
+          const a=i*Math.PI/21,r=76+seed()*9,h=5+seed()*5;
+          function add(mat,shape,u,y,v,w,H,d){part(mat,shape,(r+v)*Math.sin(a)+u*Math.cos(a),y,(r+v)*Math.cos(a)-u*Math.sin(a)-10,w,H,d,a)}
+          add(stone,0,0,h/2,0,12,h,7);
+          add(slate,1,0,h+1.8,0,9,4,5);
+          for(let j=-2;j<=2;j++)for(let k of [2,h-1.6])add(glass,0,j*2,k,-3.52,.95,1.95,.1);
+          if(i%4===1){
+            add(stone,0,0,h+2,-2,5,8,5);
+            for(let j of [-1,0,1])add(glass,0,j*1.25,h+4,-4.55,.62,2.6,.12);
+            add(stone,0,0,h+6,-2,5.6,.45,5.6);
+            add(slate,1,0,h+11,-2,3.3,10,3.3);
+            for(let u of [-2.3,2.3])for(let v of [-4.3,.3])add(stone,1,u,h+7,v,.6,3,.6);
+          }
+        }
+        const leaves=[0x42683d,0x778838,0x305846,0x96a54d].map(color=>new T.MeshStandardMaterial({color,flatShading:true}));
+        for(let i=0;i<460;i++){
+          let x=seed()*144-72,z=seed()*140-80;
+          if(Math.abs(x-bend(z))<5||ISLES.some(([a,b,r])=>Math.hypot(x-a,z-b)<r+4))continue;
+          const h=1.3+seed()*2.3;
+          part(M.wood,0,x,h/2,z,.42,h,.42);
+          part(leaves[i%4],2,x,h*1.45,z,h*.78,h,h*.78);
+        }
+        for(const {mat,shape,items} of batch.values()){
+          const geo=shape===0?new T.BoxGeometry():shape===1?new T.ConeGeometry(1,1,8):new T.IcosahedronGeometry(1,1);
+          const mesh=new T.InstancedMesh(geo,mat,items.length);
+          items.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
+        }
+        return;
+      }
+
       // Continuous eroded chalk escarpment with a steep cap above talus.
       const pos=[],col=[],angles=192;
       const layers=[[0,-.45],[8,3],[11,3.5],[17,8],[19,8.4],[20,11],[20.4,12.5],[29,13],[94,10]];
@@ -1006,7 +1046,7 @@
       var vt = new T.CanvasTexture(c); vt.colorSpace = T.SRGBColorSpace; ownedTextures.push(vt);
       RM.view = new T.MeshBasicMaterial({ map: vt, fog: false, toneMapped: false, color: 0xdddddd });
       RM.landscape=RM.view.clone();
-      new T.TextureLoader().load('/goblinai-v2/assets/zin-window.webp',tex=>{
+      new T.TextureLoader().load(oxford?'/goblinai-v2/assets/ox-campus.webp':'/goblinai-v2/assets/zin-window.webp',tex=>{
         if(disposed){tex.dispose();return;}
         tex.colorSpace=T.SRGBColorSpace;
         RM.landscape.map=tex;RM.landscape.color.set(0xffffff);RM.landscape.needsUpdate=true;
@@ -1726,7 +1766,7 @@
         room: null,
         yaw: 0,
         pitch: 0,
-        build: 'zin-2'
+        build: oxford?'oxford-1':'zin-2'
       },
       rooms: Object.keys(ROOM_SPECS),
       enterRoom: function (id) { return enterRoom(id); },

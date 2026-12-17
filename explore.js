@@ -345,7 +345,7 @@
   enter.addEventListener('click', function () {
     enter.disabled = true;
     say(M.loading);
-    load('/goblinai-v2/vendor/three.min.js').then(function () { return load('/goblinai-v2/world.js?v=zin3d1'); }).then(function () {
+    load('/goblinai-v2/vendor/three.min.js').then(function () { return load('/goblinai-v2/world.js?v=campus17'); }).then(function () {
       worldEl.setAttribute('role', 'application');
       worldEl.tabIndex = 0;
       api = window.GoblinWorld.init(worldEl, {
