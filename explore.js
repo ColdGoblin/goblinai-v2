@@ -95,9 +95,8 @@
   function pages() {
     var r = data.rooms[inRoom]; if (!r) return [];
     if (inRoom === 'garden') return data.quotes.map(function (q) { return { quote: q }; });
-    var per = stage.clientWidth < 700 ? 1 : 2, out = [];
-    for (var i = 0; i < r.items.length; i += per) out.push({ items: r.items.slice(i, i + per) });
-    return out;
+    // The reading view is also the source for each panel on the wall.
+    return Array.from(document.querySelectorAll('#room-' + inRoom + ' .case-note'));
   }
   function drawScreen() {
     if (!inRoom) return;
@@ -107,10 +106,12 @@
     screen.classList.toggle('is-narrow', narrow);
     screen.textContent = '';
     screen.setAttribute('aria-label', data.places[inRoom].title);
-    screen.appendChild(el('p', 'rs__kicker', r.kicker));
-    var h = el('p', 'rs__title', data.places[inRoom].title); h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '3');
-    screen.appendChild(h);
-    var body = el('div', 'rs__body'), pg = ps[page];
+    var pg = ps[page];
+    screen.appendChild(el('p', 'rs__kicker', data.places[inRoom].title));
+    var h = el('p', 'rs__title', pg.quote ? '' : pg.querySelector('h4').textContent); h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '3');
+    if (pg.quote) action(screen, text('שאלה לדיון','Discussion question'), () => openReader(true), 'rs__detail');
+    else screen.appendChild(h);
+    var body = el('div', 'rs__body');
     body.tabIndex = 0;
     body.setAttribute('aria-label', M.full);
     if (pg && pg.quote) {
@@ -118,10 +119,9 @@
       body.appendChild(el('p', 'rs__who', pg.quote.name + ' · ' + pg.quote.role));
       if (pg.quote.orig) body.appendChild(el('p', 'rs__note', M.translated.replace(/:$/, '.')));
     } else if (pg) {
-      var ul = el('ul', 'rs__list');
-      pg.items.forEach(function (t) { ul.appendChild(el('li', null, t)); });
-      body.appendChild(ul);
+      body.appendChild(el('p', 'rs__intro', pg.querySelector('p').textContent));
     }
+    if (!pg.quote) action(body, text('להמשך הקריאה','Read more'), () => openReader(true), 'rs__detail');
     screen.appendChild(body);
     var foot = el('div', 'rs__foot');
     if (n > 1) {
@@ -230,22 +230,24 @@
   }
   const gallery=action(bar,text('גלריה','Gallery'),openGallery);
   const nextRoom=action(bar,text('הבא','Next'),()=>select(ORDER[ORDER.indexOf(inRoom)%7+1]));
-  const readRoom=action(bar,text('קריאה','Read'),()=>{
+  const readRoom=action(bar,text('קריאה','Read'),()=>openReader(false));
+  function openReader(single){
     const content=document.getElementById('room-'+inRoom);
     const reader=el('dialog','tour-reader');
     const close=action(reader,text('סגירה','Close'),()=>reader.close());
     const title=el('h2',null,data.places[inRoom].title);
     reader.setAttribute('aria-label',title.textContent);reader.append(title);
-    for(const child of content.children){
+    const selection = single ? [content.querySelectorAll(inRoom==='garden' ? 'li' : '.case-note')[page]] : content.children;
+    for(const child of selection){
       if(child.tagName==='SUMMARY')continue;
       const copy=child.cloneNode(true);
       copy.removeAttribute('id');copy.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-      reader.append(copy);
+      if(copy.tagName==='LI'){const list=el('ul');list.append(copy);reader.append(list);}else reader.append(copy);
     }
     reader.onkeydown=e=>e.stopPropagation();
     reader.onclose=()=>reader.remove();
     stage.appendChild(reader);reader.showModal();close.focus();
-  });
+  }
   const full=action(bar,'⛶',async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen();}
     catch(e){say(text('מסך מלא אינו זמין','Full screen unavailable'));}
@@ -279,7 +281,7 @@
   function slide(step){
     slideIndex=(slideIndex+step+slides.length)%slides.length;
     const item=slides[slideIndex];
-    large.src=item.src;large.alt=item.caption;
+    large.src=item.src;large.alt=item.alt||item.caption;
     cap.textContent=(slideIndex+1)+' / '+slides.length+' · '+item.caption;
   }
   function openGallery(){
